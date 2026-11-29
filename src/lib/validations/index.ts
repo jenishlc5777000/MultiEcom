@@ -6,8 +6,6 @@ export const addToCartSchema = z.object({
   productId: objectId,
   variantId: objectId,
   qty: z.coerce.number().int().min(1).max(20).default(1),
-  /** "set" (Buy now): the line ends up at exactly `qty`, nothing is added on top. */
-  mode: z.enum(["add", "set"]).default("add"),
 });
 
 export const updateCartItemSchema = z.object({

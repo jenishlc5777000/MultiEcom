@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ImagePlus, Loader2, Star, X } from "lucide-react";
+import { GripVertical, ImagePlus, Loader2, Star, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { uploadImageAction } from "@/actions/admin/catalog.actions";
 import { cn } from "@/lib/utils";
@@ -109,11 +109,14 @@ type Props = {
   label?: string;
 };
 
-/** Multi-image picker: upload, reorder (first = cover), alt text, remove. */
+/** Multi-image picker: upload, drag to reorder (first = shown first), alt text, delete. */
 export function ImageUploader({ value, onChange, folder, path = [], max = 12, label = "Photos" }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  // Drag and drop: the picture being dragged and the slot it's over.
+  const [dragFrom, setDragFrom] = useState<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
 
   async function upload(files: FileList | null) {
     if (!files?.length) return;
@@ -142,29 +145,72 @@ export function ImageUploader({ value, onChange, folder, path = [], max = 12, la
     if (input.current) input.current.value = "";
   }
 
-  const move = (i: number, d: -1 | 1) => {
+  /** Move the picture at `from` to position `to` (the others shift along). */
+  const moveTo = (from: number, to: number) => {
+    if (from === to) return;
     const next = [...value];
-    const [item] = next.splice(i, 1);
-    next.splice(i + d, 0, item!);
+    const [item] = next.splice(from, 1);
+    next.splice(to, 0, item!);
     onChange(next);
+  };
+  const endDrag = () => {
+    setDragFrom(null);
+    setDragOver(null);
   };
 
   return (
     <div className="space-y-3">
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {value.map((img, i) => (
-          <li key={img.publicId + i} className="group space-y-2">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-md border border-line bg-surface">
-              <Image src={img.url} alt={img.alt || `${label} ${i + 1}`} fill sizes="200px" className="object-cover" />
+          <li
+            key={img.publicId + i}
+            className={cn("group space-y-2 transition-opacity", dragFrom === i && "opacity-40")}
+            draggable={value.length > 1}
+            onDragStart={(e) => {
+              setDragFrom(i);
+              e.dataTransfer.effectAllowed = "move";
+            }}
+            onDragOver={(e) => {
+              if (dragFrom === null) return;
+              e.preventDefault();
+              if (dragOver !== i) setDragOver(i);
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (dragFrom !== null) moveTo(dragFrom, i);
+              endDrag();
+            }}
+            onDragEnd={endDrag}
+          >
+            <div
+              className={cn(
+                "relative aspect-[4/5] overflow-hidden rounded-md border bg-surface",
+                value.length > 1 && "cursor-grab active:cursor-grabbing",
+                dragOver === i && dragFrom !== i ? "border-ink ring-2 ring-ink" : "border-line",
+              )}
+            >
+              <Image src={img.url} alt={img.alt || `${label} ${i + 1}`} fill sizes="200px" className="pointer-events-none object-cover" draggable={false} />
               {i === 0 && value.length > 1 && <span className="absolute left-2 top-2 rounded-pill bg-ink px-2 py-0.5 text-[11px] text-canvas">Shown first</span>}
-              <div className="absolute inset-x-2 bottom-2 flex justify-between gap-1 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-                <span className="flex gap-1">
-                  {i > 0 && <IconBtn label="Show this photo first" onClick={() => onChange([img, ...value.filter((_, j) => j !== i)])}><Star /></IconBtn>}
-                  <IconBtn label="Move left" disabled={i === 0} onClick={() => move(i, -1)}><ArrowLeft /></IconBtn>
-                  <IconBtn label="Move right" disabled={i === value.length - 1} onClick={() => move(i, 1)}><ArrowRight /></IconBtn>
+              {i > 0 && (
+                <span aria-hidden title="Drag to move" className="absolute left-2 top-2 rounded-full bg-canvas/90 p-1 text-ink shadow-sm sm:hidden sm:group-hover:block">
+                  <GripVertical className="size-3.5" />
                 </span>
-                <IconBtn label="Remove image" onClick={() => onChange(value.filter((_, j) => j !== i))}><X /></IconBtn>
-              </div>
+              )}
+              {/* Delete: always visible, top right */}
+              <button
+                type="button"
+                aria-label={`Delete ${label.toLowerCase()} ${i + 1}`}
+                title="Delete"
+                onClick={() => onChange(value.filter((_, j) => j !== i))}
+                className="absolute right-2 top-2 flex size-8 items-center justify-center rounded-full bg-canvas/95 text-danger shadow-sm transition-colors hover:bg-danger hover:text-white"
+              >
+                <Trash2 className="size-4" aria-hidden />
+              </button>
+              {i > 0 && (
+                <div className="absolute bottom-2 left-2 opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+                  <IconBtn label="Show this photo first" onClick={() => moveTo(i, 0)}><Star /></IconBtn>
+                </div>
+              )}
             </div>
             <input
               aria-label={`Alt text for image ${i + 1}`}
@@ -194,7 +240,7 @@ export function ImageUploader({ value, onChange, folder, path = [], max = 12, la
         )}
       </ul>
       <input ref={input} type="file" accept="image/*" multiple className="sr-only" tabIndex={-1} onChange={(e) => upload(e.target.files)} />
-      <p className="text-xs text-muted">JPG, PNG, WebP, AVIF or iPhone photos. Each image is automatically resized and compressed (usually under 500 KB) before upload. The photo marked “Shown first” is the one customers see first; tap ★ on another photo to show it first.</p>
+      <p className="text-xs text-muted">JPG, PNG, WebP, AVIF or iPhone photos. Each image is automatically resized and compressed (usually under 500 KB) before upload. Drag photos to change the order. The one marked “Shown first” is seen first; ★ moves a photo to the front, the bin deletes it.</p>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
     </div>
   );

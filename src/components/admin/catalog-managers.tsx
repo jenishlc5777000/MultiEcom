@@ -382,7 +382,7 @@ function CategoryEditor({
 
 /* ───────────── Glazes ───────────── */
 
-export type GlazeRow = { id: string; name: string; slug: string; hex: string; finish: string };
+export type GlazeRow = { id: string; name: string; slug: string; hex: string; finish: string; sortOrder: number };
 
 export function GlazeManager({ glazes }: { glazes: GlazeRow[] }) {
   const [editing, setEditing] = useState<string | "new" | null>(null);
@@ -397,17 +397,17 @@ export function GlazeManager({ glazes }: { glazes: GlazeRow[] }) {
       </div>
       {boxOpen && (
         <>
-      {editing === "new" && <GlazeEditor onDone={() => setEditing(null)} />}
+      {editing === "new" && <GlazeEditor onDone={() => setEditing(null)} nextOrder={glazes.length + 1} />}
       <ul>
         {glazes.map((g) =>
           editing === g.id ? (
-            <li key={g.id}><GlazeEditor initial={g} onDone={() => setEditing(null)} /></li>
+            <li key={g.id}><GlazeEditor initial={g} onDone={() => setEditing(null)} nextOrder={g.sortOrder} /></li>
           ) : (
             <li key={g.id} className={rowCls}>
               <span className="size-8 shrink-0 rounded-full border border-ink/15" style={{ backgroundColor: g.hex }} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{g.name}</p>
-                <p className="text-xs capitalize text-muted">{g.finish} · {g.hex}</p>
+                <p className="text-xs text-muted"><span className="capitalize">{g.finish}</span> · {g.hex} · order {g.sortOrder}</p>
               </div>
               <button className={iconBtn} aria-label={`Edit ${g.name}`} onClick={() => setEditing(g.id)}><Pencil className="size-4" /></button>
               <button className={cn(iconBtn, "hover:text-danger")} aria-label={`Delete ${g.name}`} disabled={pending} onClick={() => confirm(`Delete colour “${g.name}”?`) && run(() => deleteGlazeAction(g.id))}>
@@ -425,13 +425,13 @@ export function GlazeManager({ glazes }: { glazes: GlazeRow[] }) {
   );
 }
 
-function GlazeEditor({ initial, onDone }: { initial?: GlazeRow; onDone: () => void }) {
+function GlazeEditor({ initial, onDone, nextOrder }: { initial?: GlazeRow; onDone: () => void; nextOrder: number }) {
   const { pending, error, run } = useMutation();
-  const [f, setF] = useState({ name: initial?.name ?? "", slug: initial?.slug ?? "", hex: initial?.hex ?? "#9DBFA9", finish: initial?.finish ?? "glossy" });
+  const [f, setF] = useState({ name: initial?.name ?? "", slug: initial?.slug ?? "", hex: initial?.hex ?? "#9DBFA9", finish: initial?.finish ?? "glossy", sortOrder: initial?.sortOrder ?? nextOrder });
   const id = initial?.id ?? "new";
   return (
     <form className="space-y-4 border-b border-line bg-surface/40 px-5 py-5" onSubmit={(e) => { e.preventDefault(); run(() => saveGlazeAction(initial?.id ?? null, f), onDone); }}>
-      <div className="grid gap-4 sm:grid-cols-[1fr_140px_140px]">
+      <div className="grid gap-4 sm:grid-cols-[1fr_140px_140px_100px]">
         <Field label="Colour name" htmlFor={`gn-${id}`}>
           <TextInput id={`gn-${id}`} required value={f.name} onChange={(e) => setF((s) => ({ ...s, name: e.target.value, slug: initial ? s.slug : slugify(e.target.value) }))} />
         </Field>
@@ -445,6 +445,9 @@ function GlazeEditor({ initial, onDone }: { initial?: GlazeRow; onDone: () => vo
           <Select id={`gf-${id}`} value={f.finish} onChange={(e) => setF((s) => ({ ...s, finish: e.target.value }))}>
             {["glossy", "matte", "satin", "raw"].map((x) => <option key={x} value={x} className="capitalize">{x}</option>)}
           </Select>
+        </Field>
+        <Field label="Order" htmlFor={`gso-${id}`} hint="1 = first">
+          <TextInput id={`gso-${id}`} type="number" min={1} value={f.sortOrder} onChange={(e) => setF((x) => ({ ...x, sortOrder: Number(e.target.value) }))} />
         </Field>
       </div>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}

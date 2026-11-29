@@ -16,6 +16,8 @@ export type StoreFacts = {
   returnWindowDays: number;
   unpaidOrderTtlMinutes: number;
   contactEmail: string;
+  /** Admin → Settings → Contact phone. */
+  contactPhone?: string;
 };
 
 export type Policy = {
@@ -24,6 +26,7 @@ export type Policy = {
   sections: { id: string; heading: string; body: ReactNode }[];
 };
 
+const phone = (s: StoreFacts) => (s.contactPhone ? <a href={`tel:${s.contactPhone.replace(/[^\d+]/g, "")}`}>{s.contactPhone}</a> : <Fill>contact phone</Fill>);
 const contact = (s: StoreFacts) => (s.contactEmail ? <a href={`mailto:${s.contactEmail}`}>{s.contactEmail}</a> : <Fill>contact email</Fill>);
 
 export function getPolicy(slug: PolicySlug, s: StoreFacts): Policy {
@@ -179,54 +182,84 @@ export function getPolicy(slug: PolicySlug, s: StoreFacts): Policy {
 
     case "privacy":
       return {
-        title: "Privacy",
-        lead: "What we collect, why, and who we share it with.",
+        title: "Privacy Policy",
+        lead: "At Nibbea, we respect your privacy and are committed to protecting your personal information.",
         sections: [
           {
             id: "collect",
-            heading: "What we collect",
+            heading: "What We Collect",
             body: (
-              <ul>
-                <li><strong>Account details:</strong> your email address, plus your name and profile photo if you sign in with Google.</li>
-                <li><strong>Order details:</strong> your shipping address, phone number, and the items you buy.</li>
-                <li><strong>Cart:</strong> if you aren&apos;t signed in, we use a cookie to remember your cart.</li>
-                <li>We do <strong>not</strong> see or store your card, UPI or bank details. Payments are handled entirely by Razorpay.</li>
-              </ul>
+              <>
+                <p>We collect your name, email address, phone number, shipping address and order details. If you sign in with Google, we may also receive your profile information.</p>
+                <p>Payments are securely processed through Razorpay. We do not directly store your card, UPI or banking credentials.</p>
+              </>
             ),
           },
           {
             id: "use",
-            heading: "How we use it",
+            heading: "How We Use Your Information",
             body: (
               <ul>
-                <li>To process, ship and support your orders.</li>
-                <li>To send sign-in codes and order emails.</li>
-                <li>Marketing emails: <Fill>say whether you send them and how to opt out</Fill>.</li>
+                <li>To process, deliver and support your orders.</li>
+                <li>To manage your account and send essential notifications.</li>
+                <li>To handle customer enquiries, returns and refunds.</li>
+                <li>To maintain website security and comply with legal requirements.</li>
+                <li>To send promotional updates with your consent, with an option to unsubscribe.</li>
               </ul>
             ),
           },
           {
             id: "share",
-            heading: "Who we share it with",
+            heading: "Who We Share It With",
             body: (
-              <ul>
-                <li><strong>Razorpay</strong>, to take payments.</li>
-                <li><strong>Resend</strong>, to deliver emails.</li>
-                <li><strong>Cloudinary</strong>, to host images.</li>
-                <li><strong>Google</strong>, only if you choose to sign in with Google.</li>
-                <li><Fill>courier partner(s)</Fill>, to deliver your parcel.</li>
-              </ul>
+              <>
+                <p>We share necessary information with trusted service providers:</p>
+                <ul>
+                  <li><strong>Razorpay:</strong> Payment processing.</li>
+                  <li><strong>Google:</strong> Account authentication.</li>
+                  <li><strong>Shipping Partners:</strong> Order delivery and tracking.</li>
+                </ul>
+                <p>We do not sell or rent your personal information.</p>
+              </>
             ),
           },
           {
             id: "cookies",
             heading: "Cookies",
-            body: <p>We use essential cookies only: one to keep you signed in and one to remember your cart. <Fill>Add any analytics tools you use.</Fill></p>,
+            body: <p>We use essential cookies to manage your login session, remember your shopping cart and support website functionality.</p>,
           },
           {
             id: "rights",
-            heading: "Your choices",
-            body: <p>You can ask us for a copy of your data, or ask us to correct or delete it, by writing to {contact(s)}. We keep order records as long as the law requires.</p>,
+            heading: "Data Protection & Your Rights",
+            body: (
+              <>
+                <p>We take reasonable measures to protect your personal information and retain it only as necessary for business and legal requirements.</p>
+                <p>You may request access, correction or deletion of your personal information, withdraw consent or raise privacy concerns, subject to applicable law.</p>
+              </>
+            ),
+          },
+          {
+            id: "changes",
+            heading: "Changes to This Policy",
+            body: <p>We may update this Privacy Policy periodically. Any changes will be published on this page.</p>,
+          },
+          {
+            id: "contact",
+            heading: "Contact Us",
+            body: (
+              <>
+                <p>For privacy-related questions or requests, please contact:</p>
+                <p>
+                  <strong>Nibbea – JTS Enterprises</strong>
+                  <br />
+                  Email: {contact(s)}
+                  <br />
+                  Phone: {phone(s)}
+                  <br />
+                  Website: <a href="https://www.nibbea.com">www.nibbea.com</a>
+                </p>
+              </>
+            ),
           },
         ],
       };

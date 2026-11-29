@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, CheckCircle2, ExternalLink, FolderTree, Mail, Newspaper, Package, Palette, Plug, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
+import { BarChart3, CheckCircle2, Eye, ExternalLink, FolderTree, Mail, Newspaper, Package, Palette, Plug, Settings, ShoppingBag, Users, type LucideIcon } from "lucide-react";
 import { SidebarToggle, useSidebarCollapsed } from "./sidebar-toggle";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +12,7 @@ export function AdminNav({ pending, ownerName }: { pending: number; ownerName: s
   const pathname = usePathname();
   const items: Item[] = [
     { href: "/admin", label: "Analytics", icon: BarChart3 },
+    { href: "/admin/visitors", label: "Visitors", icon: Eye },
     { href: "/admin/approvals", label: "Approvals", icon: CheckCircle2, badge: pending },
     { href: "/admin/orders", label: "Orders", icon: ShoppingBag },
     { href: "/admin/products", label: "Products", icon: Package },

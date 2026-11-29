@@ -9,6 +9,8 @@ const glazeSchema = new Schema(
     swatch: imageSchema,
     finish: { type: String, enum: ["glossy", "matte", "satin", "raw"], default: "glossy" },
     isActive: { type: Boolean, default: true },
+    /** Position in colour lists (1, 2, 3…), like sizes. */
+    sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true },
 );

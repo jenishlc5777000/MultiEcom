@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, ChevronDown, ImageIcon, Plus, Save, Trash2 } from "lucide-react";
+import { ChevronDown, ImageIcon, Plus, Save, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { saveProductAction } from "@/actions/admin/catalog.actions";
 import { Button } from "@/components/ui/button";
@@ -185,15 +185,6 @@ export function ProductForm({
     setSaved(false);
     setV((s) => ({ ...s, variants: s.variants.filter((y) => y.key !== key) }));
   };
-  /** Move a whole colour (all its sizes) up or down. Customers see the colours in this order. */
-  const moveGroup = (gi: number, dir: -1 | 1) => {
-    const order = groups.map((g) => g.key);
-    const j = gi + dir;
-    if (j < 0 || j >= order.length) return;
-    [order[gi], order[j]] = [order[j]!, order[gi]!];
-    setSaved(false);
-    setV((s) => ({ ...s, variants: order.flatMap((k) => s.variants.filter((x) => x.groupKey === k)) }));
-  };
   const removeGroup = (g: Group) => {
     if (!confirm(`Remove ${glazeName.get(g.glaze) ?? "this colour"} and its ${g.rows.length} size${g.rows.length === 1 ? "" : "s"}?`)) return;
     setSaved(false);
@@ -316,7 +307,7 @@ export function ProductForm({
               </Button>
             </div>
             <p className="mb-4 text-sm text-muted">
-              One variant per colour, with its photos. Inside it, add each size with its own price and stock. Use ↑ ↓ to set the order customers see the colours in.
+              One variant per colour, with its photos. Inside it, add each size with its own price and stock. Customers see colours and sizes in their order from Categories → Colours / Sizes.
               {glazes.length === 0 && <> <Link href="/admin/categories#glazes" className="underline">Add colours</Link> to offer colour options.</>}
             </p>
 
@@ -365,16 +356,6 @@ export function ProductForm({
                       </span>
                       <ChevronDown className={cn("size-4 shrink-0 text-muted transition-transform", open && "rotate-180")} aria-hidden />
                     </button>
-                    {groups.length > 1 && (
-                      <span className="flex flex-col justify-center border-l border-line">
-                        <button type="button" aria-label={`Move variant ${gi + 1} up`} title="Move up" disabled={gi === 0} onClick={() => moveGroup(gi, -1)} className="flex flex-1 items-center px-2.5 text-muted hover:bg-surface hover:text-ink disabled:opacity-30">
-                          <ArrowUp className="size-4" aria-hidden />
-                        </button>
-                        <button type="button" aria-label={`Move variant ${gi + 1} down`} title="Move down" disabled={gi === groups.length - 1} onClick={() => moveGroup(gi, 1)} className="flex flex-1 items-center px-2.5 text-muted hover:bg-surface hover:text-ink disabled:opacity-30">
-                          <ArrowDown className="size-4" aria-hidden />
-                        </button>
-                      </span>
-                    )}
                     </div>
 
                     {open && (

@@ -430,7 +430,13 @@ export async function deletePattern(id: string) {
 
 export async function listGlazesAndSizes() {
   await connectDB();
-  const [glazes, sizeRows] = await Promise.all([Glaze.find().sort({ name: 1 }).lean(), Size.find().sort({ sortOrder: 1, createdAt: 1, label: 1 }).lean()]);
+  const [glazeRows, sizeRows] = await Promise.all([Glaze.find().sort({ sortOrder: 1, name: 1 }).lean(), Size.find().sort({ sortOrder: 1, createdAt: 1, label: 1 }).lean()]);
+  // Colours: same tidy-up (existing colours start in name order).
+  let glazes = glazeRows;
+  if (glazes.some((x, i) => x.sortOrder !== i + 1)) {
+    await renumberGlazes();
+    glazes = await Glaze.find().sort({ sortOrder: 1, name: 1 }).lean();
+  }
   // Older data may have gaps or repeats (1, 3, 3): tidy it to 1, 2, 3 once.
   let sizes = sizeRows;
   if (sizes.some((x, i) => x.sortOrder !== i + 1)) {
@@ -438,19 +444,38 @@ export async function listGlazesAndSizes() {
     sizes = await Size.find().sort({ sortOrder: 1, label: 1 }).lean();
   }
   return {
-    glazes: glazes.map((g) => ({ id: String(g._id), name: g.name, slug: g.slug, hex: g.hex ?? "#cccccc", finish: g.finish ?? "glossy" })),
+    glazes: glazes.map((g) => ({ id: String(g._id), name: g.name, slug: g.slug, hex: g.hex ?? "#cccccc", finish: g.finish ?? "glossy", sortOrder: g.sortOrder ?? 0 })),
     sizes: sizes.map((s) => ({ id: String(s._id), label: s.label, slug: s.slug, sortOrder: s.sortOrder ?? 0 })),
   };
 }
 
-export async function saveGlaze(id: string | null, data: { name: string; slug: string; hex: string; finish: string }) {
+export async function saveGlaze(id: string | null, data: { name: string; slug: string; hex: string; finish: string; sortOrder: number }) {
   await connectDB();
+  let savedId = id;
   try {
     if (id) await Glaze.updateOne({ _id: id }, { $set: data });
-    else await Glaze.create(data);
+    else savedId = String((await Glaze.create(data))._id);
   } catch (e) {
     throw new CatalogError(duplicateKeyMessage(e) ?? "Couldn't save the colour.");
   }
+  await renumberGlazes(savedId ?? undefined, data.sortOrder);
+}
+
+/** Colour order numbers stay 1, 2, 3…; the colour just saved goes to the position typed. */
+async function renumberGlazes(placedId?: string, position?: number) {
+  const all = await Glaze.find().sort({ sortOrder: 1, name: 1 }).select("_id sortOrder").lean();
+  const ids = all.map((x) => String(x._id));
+  if (placedId && ids.includes(placedId)) {
+    ids.splice(ids.indexOf(placedId), 1);
+    const at = Math.min(Math.max(1, Math.round(position ?? ids.length + 1)), ids.length + 1);
+    ids.splice(at - 1, 0, placedId);
+  }
+  const current = new Map(all.map((x) => [String(x._id), x.sortOrder]));
+  const ops = ids
+    .map((id, i) => ({ id, order: i + 1 }))
+    .filter((x) => current.get(x.id) !== x.order)
+    .map((x) => ({ updateOne: { filter: { _id: new Types.ObjectId(x.id) }, update: { $set: { sortOrder: x.order } } } }));
+  if (ops.length) await Glaze.bulkWrite(ops);
 }
 
 /**
@@ -489,6 +514,7 @@ export async function deleteGlaze(id: string) {
   await connectDB();
   if (await Product.exists({ "variants.glaze": id })) throw new CatalogError("This colour is used by product variants. Remove it from those products first.");
   await Glaze.deleteOne({ _id: id });
+  await renumberGlazes();
 }
 
 export async function deleteSize(id: string) {

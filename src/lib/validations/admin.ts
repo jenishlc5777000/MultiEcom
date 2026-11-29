@@ -98,6 +98,7 @@ export const glazeInput = z.object({
   slug,
   hex: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a hex colour like #9DBFA9"),
   finish: z.enum(["glossy", "matte", "satin", "raw"]),
+  sortOrder: z.coerce.number().int().min(0).max(999).default(0),
 });
 
 export const sizeInput = z.object({

@@ -233,8 +233,8 @@ export const getProductBySlug = cache(async (slug: string): Promise<ProductDetai
   await connectDB();
   const p = await Product.findOne({ ...PUBLIC, slug })
     .populate("category", "name slug")
-    .populate("variants.glaze", "name hex swatch")
-    .populate("variants.size", "label")
+    .populate("variants.glaze", "name hex swatch sortOrder")
+    .populate("variants.size", "label sortOrder")
     .lean<LeanProduct>();
   return p ? toProductDetail(p) : null;
 });

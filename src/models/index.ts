@@ -14,4 +14,5 @@ export * from "./Message";
 export * from "./HomepageBanner";
 export * from "./Setting";
 export * from "./BlogPost";
+export * from "./PageView";
 export type { Image, Address } from "./_shared";

@@ -14,8 +14,8 @@ export type LeanVariant = {
   compareAtPrice?: number | null;
   stock: number;
   isActive?: boolean | null;
-  glaze?: { _id: Id; name: string; hex?: string | null; swatch?: Image | null } | null;
-  size?: { _id: Id; label: string } | null;
+  glaze?: { _id: Id; name: string; hex?: string | null; swatch?: Image | null; sortOrder?: number | null } | null;
+  size?: { _id: Id; label: string; sortOrder?: number | null } | null;
   images?: { main?: Image | null; side?: Image | null; bottom?: Image | null } | null;
 };
 
@@ -117,7 +117,11 @@ export function toProductDetail(p: LeanProduct): ProductDetailDTO {
     kitContents: p.kitContents ?? [],
     leadTimeDays: p.leadTimeDays ?? undefined,
     images: (p.images ?? []).map((i) => toImage(i, p.name)).filter((i): i is ImageDTO => Boolean(i)),
-    variants: activeVariants(p).map((v) => toVariant(v, p)),
+    // Colours, then sizes, in their order from Admin → Categories (1, 2, 3…).
+    variants: activeVariants(p)
+      .map((v, i) => ({ v, i }))
+      .sort((a, b) => (a.v.glaze?.sortOrder ?? 999) - (b.v.glaze?.sortOrder ?? 999) || (a.v.size?.sortOrder ?? 999) - (b.v.size?.sortOrder ?? 999) || a.i - b.i)
+      .map(({ v }) => toVariant(v, p)),
     category,
   };
 }

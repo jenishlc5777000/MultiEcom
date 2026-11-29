@@ -1,6 +1,7 @@
 import { BottomTabBar } from "@/components/layout/bottom-tab-bar";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { PageTracker } from "@/components/analytics/page-tracker";
 import { ListsAccountSync } from "@/components/shopping/lists-account-sync";
 import { PlacedLists } from "@/components/shopping/placed-lists";
 import { getCurrentUser } from "@/lib/auth/guards";
@@ -26,6 +27,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       </a>
       {/* Favourites / recently viewed belong to whoever is signed in. */}
       <ListsAccountSync userId={user?.id ?? null} />
+      {/* Admin → Visitors (anonymous page views) */}
+      <PageTracker />
       {v.header && <SiteHeader cartCount={cartCount} />}
       <main id="main" className={v.mobileTabBar ? "pb-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] md:pb-0" : undefined}>
         {placed.length > 0 && <PlacedLists lists={placed} position="top" offersPage={offersPage} />}
