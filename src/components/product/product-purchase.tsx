@@ -106,6 +106,12 @@ export function ProductPurchase({
   function submit(buyNow: boolean) {
     if (!variant) return;
     setError(null);
+    if (buyNow) {
+      // Only this item goes to checkout; the cart isn't changed.
+      const q = showcase ? Math.min(qty, maxQty) : 1;
+      startTransition(() => router.push(`/checkout?${new URLSearchParams({ product: product.id, buy: variant.id, qty: String(q) })}`));
+      return;
+    }
     startTransition(async () => {
       const res = await addToCartAction({ productId: product.id, variantId: variant.id, qty: showcase ? Math.min(qty, maxQty) : 1 });
       if (!res.ok) return setError(res.error);

@@ -185,6 +185,15 @@ export function ProductForm({
     setSaved(false);
     setV((s) => ({ ...s, variants: s.variants.filter((y) => y.key !== key) }));
   };
+  /** Sort order: put this colour at position `to` (1 = first); the others move up or down. Customers see this order. */
+  const placeGroup = (key: string, to: number) => {
+    const order = groups.map((g) => g.key).filter((k) => k !== key);
+    const at = Math.min(Math.max(1, Math.round(to) || 1), order.length + 1);
+    order.splice(at - 1, 0, key);
+    setSaved(false);
+    setV((s) => ({ ...s, variants: order.flatMap((k) => s.variants.filter((x) => x.groupKey === k)) }));
+    setFocusKey(key);
+  };
   const removeGroup = (g: Group) => {
     if (!confirm(`Remove ${glazeName.get(g.glaze) ?? "this colour"} and its ${g.rows.length} size${g.rows.length === 1 ? "" : "s"}?`)) return;
     setSaved(false);
@@ -307,7 +316,7 @@ export function ProductForm({
               </Button>
             </div>
             <p className="mb-4 text-sm text-muted">
-              One variant per colour, with its photos. Inside it, add each size with its own price and stock. Customers see colours and sizes in their order from Categories → Colours / Sizes.
+              One variant per colour, with its photos. Inside it, add each size with its own price and stock. Customers see the colours in this order (change it with Sort order inside a variant); sizes follow Categories → Sizes.
               {glazes.length === 0 && <> <Link href="/admin/categories#glazes" className="underline">Add colours</Link> to offer colour options.</>}
             </p>
 
@@ -360,13 +369,24 @@ export function ProductForm({
 
                     {open && (
                       <div className="space-y-5 border-t border-line px-3 pb-4 pt-4 sm:px-4">
-                        {shown("glaze") && (
-                          <Field label="Colour" htmlFor={`gc-${g.key}`} className="max-w-sm">
-                            <Select id={`gc-${g.key}`} value={g.glaze} onChange={(e) => setGroup(g, { glaze: e.target.value })}>
-                              <option value="">No colour option</option>
-                              {glazeChoices(first).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-                            </Select>
-                          </Field>
+                        {(shown("glaze") || groups.length > 1) && (
+                          <div className="grid gap-4 sm:grid-cols-[minmax(0,24rem)_10rem]">
+                            {shown("glaze") ? (
+                              <Field label="Colour" htmlFor={`gc-${g.key}`}>
+                                <Select id={`gc-${g.key}`} value={g.glaze} onChange={(e) => setGroup(g, { glaze: e.target.value })}>
+                                  <option value="">No colour option</option>
+                                  {glazeChoices(first).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                                </Select>
+                              </Field>
+                            ) : <span />}
+                            {groups.length > 1 && (
+                              <Field label="Sort order" htmlFor={`gso-${g.key}`} hint="Position in the list; the others move up or down">
+                                <Select id={`gso-${g.key}`} value={String(gi + 1)} onChange={(e) => placeGroup(g.key, Number(e.target.value))}>
+                                  {groups.map((_, n) => <option key={n} value={n + 1}>{n + 1}</option>)}
+                                </Select>
+                              </Field>
+                            )}
+                          </div>
                         )}
 
                         <div className="rounded-md border border-dashed border-line p-3">

@@ -47,14 +47,25 @@ export async function quoteTotals(lines: { productId: string; lineTotal: number;
  * transaction: if any line is short, nothing is decremented. Prices and names
  * are read inside the transaction and copied onto the order as a snapshot.
  */
-export async function createOrderFromCart(user: { id: string; email: string }, address: Address) {
+export async function createOrderFromCart(
+  user: { id: string; email: string },
+  address: Address,
+  /** Buy now: order only this item; the saved cart is left as it is. */
+  buyNow?: { productId: string; variantId: string; qty: number },
+) {
   await connectDB();
   const userId = new Types.ObjectId(user.id);
 
   // Lines for deleted products/options are removed first (they would block checkout forever).
-  await pruneMissingCartItems({ user: userId });
-  const cart = await Cart.findOne({ user: userId }).lean();
-  if (!cart?.items.length) throw new CheckoutError("Your cart is empty.");
+  let lines: { product: Types.ObjectId; variant: Types.ObjectId; qty: number }[];
+  if (buyNow) {
+    lines = [{ product: new Types.ObjectId(buyNow.productId), variant: new Types.ObjectId(buyNow.variantId), qty: buyNow.qty }];
+  } else {
+    await pruneMissingCartItems({ user: userId });
+    const cart = await Cart.findOne({ user: userId }).lean();
+    if (!cart?.items.length) throw new CheckoutError("Your cart is empty.");
+    lines = cart.items;
+  }
 
   // A user retrying checkout abandons their previous unpaid order.
   const stale = await Order.find({ user: userId, paymentStatus: "PENDING", stockReleased: false }).select("_id").lean();
@@ -64,7 +75,7 @@ export async function createOrderFromCart(user: { id: string; email: string }, a
 
   const order = await withTransaction(async (session) => {
     const items = [];
-    for (const line of cart.items) {
+    for (const line of lines) {
       const { product, reserved } = await reserveLine(
         { productId: line.product, variantId: line.variant, qty: line.qty },
         session,
@@ -114,6 +125,7 @@ export async function createOrderFromCart(user: { id: string; email: string }, a
           shippingFee,
           gstAmount,
           total,
+          buyNow: Boolean(buyNow),
           shippingAddress: address,
           timeline: [{ status: "PENDING_PAYMENT", note: "Order placed", by: "customer" }],
         },

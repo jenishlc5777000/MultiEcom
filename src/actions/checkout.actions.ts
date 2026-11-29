@@ -23,7 +23,7 @@ export async function placeOrderAction(input: unknown): Promise<ActionResult<Che
   }
 
   try {
-    const order = await createOrderFromCart({ id: user.id, email: user.email }, parsed.data.address);
+    const order = await createOrderFromCart({ id: user.id, email: user.email }, parsed.data.address, parsed.data.buyNow);
     const checkout = await startPayment(order);
     return { ok: true, data: { orderId: String(order._id), orderNumber: order.orderNumber, checkout } };
   } catch (e) {

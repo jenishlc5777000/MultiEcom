@@ -45,6 +45,8 @@ const orderSchema = new Schema(
     subtotal: { type: Number, required: true },
     shippingFee: { type: Number, default: 0 },
     gstAmount: { type: Number, default: 0 }, // paise, added on top of subtotal
+    /** Bought with "Buy now": only this item, so the customer's cart is kept after payment. */
+    buyNow: { type: Boolean, default: false },
     discount: { type: Number, default: 0 },
     total: { type: Number, required: true },
     currency: { type: String, default: "INR" },

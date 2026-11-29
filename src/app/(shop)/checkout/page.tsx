@@ -4,14 +4,20 @@ import { requireUser } from "@/lib/auth/guards";
 import { connectDB } from "@/lib/db/connect";
 import { formatINR } from "@/lib/utils";
 import { User } from "@/models";
-import { getCart } from "@/services/cart.service";
+import { getBuyNowCart, getCart } from "@/services/cart.service";
 import { quoteTotals } from "@/services/order.service";
 
 export const metadata = { title: "Checkout" };
 
-export default async function CheckoutPage() {
-  const user = await requireUser("/checkout");
-  const cart = await getCart();
+type Search = { buy?: string; product?: string; qty?: string };
+
+export default async function CheckoutPage({ searchParams }: { searchParams: Promise<Search> }) {
+  const sp = await searchParams;
+  // Buy now (/checkout?product=…&buy=<variant>&qty=…): only that item, not the rest of the cart.
+  const buyNow = sp.buy && sp.product ? { productId: sp.product, variantId: sp.buy, qty: Math.min(20, Math.max(1, Number(sp.qty) || 1)) } : undefined;
+  const user = await requireUser(buyNow ? `/checkout?${new URLSearchParams({ product: buyNow.productId, buy: buyNow.variantId, qty: String(buyNow.qty) })}` : "/checkout");
+  const cart = buyNow ? await getBuyNowCart(buyNow.productId, buyNow.variantId, buyNow.qty) : await getCart();
+  if (buyNow && (!cart.lines.length || cart.lines.some((l) => l.problem))) redirect(cart.lines[0] ? `/products/${cart.lines[0].slug}` : "/");
   if (!cart.lines.length || cart.lines.some((l) => l.problem)) redirect("/cart");
 
   await connectDB();
@@ -28,6 +34,7 @@ export default async function CheckoutPage() {
         <CheckoutForm
           email={user.email ?? ""}
           total={totals.total}
+          buyNow={buyNow}
           defaultAddress={
             saved
               ? {

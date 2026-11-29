@@ -24,7 +24,11 @@ export const addressSchema = z.object({
   pincode: z.string().trim().regex(/^[1-9]\d{5}$/, "Enter a valid 6-digit PIN code"),
 });
 
-export const checkoutSchema = z.object({ address: addressSchema });
+export const checkoutSchema = z.object({
+  address: addressSchema,
+  /** Buy now: check out only this item. */
+  buyNow: z.object({ productId: objectId, variantId: objectId, qty: z.coerce.number().int().min(1).max(20) }).optional(),
+});
 
 export const verifyPaymentSchema = z.object({
   orderId: objectId,

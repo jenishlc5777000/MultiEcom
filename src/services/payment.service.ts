@@ -83,7 +83,8 @@ export async function markPaymentCaptured(input: {
 
   const { autoApproved, flow } = await autoApproveIfAllowed(order);
 
-  await clearCartForUser(String(order.user));
+  // A Buy-now order didn't come from the cart, so the cart stays as it is.
+  if (!order.buyNow) await clearCartForUser(String(order.user));
   sendOrderConfirmationEmail(order.email, order, autoApproved ? flow.steps.CONFIRMED.message : flow.steps.AWAITING_APPROVAL.message).catch((e) => console.error("[email] order confirmation", e));
   return { alreadyProcessed: false, orderId: String(order._id) };
 }

@@ -117,11 +117,17 @@ export function toProductDetail(p: LeanProduct): ProductDetailDTO {
     kitContents: p.kitContents ?? [],
     leadTimeDays: p.leadTimeDays ?? undefined,
     images: (p.images ?? []).map((i) => toImage(i, p.name)).filter((i): i is ImageDTO => Boolean(i)),
-    // Colours, then sizes, in their order from Admin → Categories (1, 2, 3…).
-    variants: activeVariants(p)
-      .map((v, i) => ({ v, i }))
-      .sort((a, b) => (a.v.glaze?.sortOrder ?? 999) - (b.v.glaze?.sortOrder ?? 999) || (a.v.size?.sortOrder ?? 999) - (b.v.size?.sortOrder ?? 999) || a.i - b.i)
-      .map(({ v }) => toVariant(v, p)),
+    // Colours in this product's own order (variant Sort order in the product form),
+    // sizes within a colour in their order from Admin → Categories → Sizes.
+    variants: (() => {
+      const list = activeVariants(p);
+      const colourPos = new Map<string, number>();
+      list.forEach((v) => { const k = String(v.glaze?._id ?? ""); if (!colourPos.has(k)) colourPos.set(k, colourPos.size); });
+      return list
+        .map((v, i) => ({ v, i }))
+        .sort((a, b) => colourPos.get(String(a.v.glaze?._id ?? ""))! - colourPos.get(String(b.v.glaze?._id ?? ""))! || (a.v.size?.sortOrder ?? 999) - (b.v.size?.sortOrder ?? 999) || a.i - b.i)
+        .map(({ v }) => toVariant(v, p));
+    })(),
     category,
   };
 }

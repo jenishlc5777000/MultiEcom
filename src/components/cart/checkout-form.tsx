@@ -35,10 +35,13 @@ export function CheckoutForm({
   email,
   total,
   defaultAddress,
+  buyNow,
 }: {
   email: string;
   total: number;
   defaultAddress?: Partial<AddressInput>;
+  /** Buy now: pay for only this item. */
+  buyNow?: { productId: string; variantId: string; qty: number };
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -86,7 +89,7 @@ export function CheckoutForm({
     setFieldErrors({});
     const address = Object.fromEntries(fields.map((f) => [f.name, String(formData.get(f.name) ?? "")])) as AddressInput;
     startTransition(async () => {
-      const res = await placeOrderAction({ address });
+      const res = await placeOrderAction({ address, buyNow });
       if (!res.ok) {
         setError(res.error);
         setFieldErrors(res.fieldErrors ?? {});

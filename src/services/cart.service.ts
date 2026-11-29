@@ -64,7 +64,18 @@ export async function getCart(): Promise<CartDTO> {
   // Drop lines for deleted products/options so the badge, cart and checkout agree.
   if ((await pruneMissingCartItems(owner as Record<string, unknown>)).length !== cart.items.length) return getCart();
 
-  const products = await Product.find({ _id: { $in: cart.items.map((i) => i.product) } })
+  return buildCart(cart.items);
+}
+
+/** Buy now: just this product, at this quantity (the saved cart isn't touched). */
+export async function getBuyNowCart(productId: string, variantId: string, qty: number): Promise<CartDTO> {
+  await connectDB();
+  if (!Types.ObjectId.isValid(productId) || !Types.ObjectId.isValid(variantId)) return { lines: [], itemCount: 0, subtotal: 0 };
+  return buildCart([{ product: new Types.ObjectId(productId), variant: new Types.ObjectId(variantId), qty: Math.min(MAX_QTY, Math.max(1, Math.floor(qty) || 1)) }]);
+}
+
+async function buildCart(items: { product: Types.ObjectId; variant: Types.ObjectId; qty: number }[]): Promise<CartDTO> {
+  const products = await Product.find({ _id: { $in: items.map((i) => i.product) } })
     .select("slug name status availability images variants")
     .populate("variants.glaze", "name")
     .populate("variants.size", "label")
@@ -72,7 +83,7 @@ export async function getCart(): Promise<CartDTO> {
   const byId = new Map(products.map((p) => [String(p._id), p]));
 
   const lines: CartLineDTO[] = [];
-  for (const item of cart.items) {
+  for (const item of items) {
     const p = byId.get(String(item.product));
     const v = p?.variants.find((x) => String(x._id) === String(item.variant));
     if (!p || !v) continue; // product deleted: silently drop

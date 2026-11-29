@@ -266,50 +266,99 @@ export function getPolicy(slug: PolicySlug, s: StoreFacts): Policy {
 
     case "terms":
       return {
-        title: "Terms of sale",
-        lead: "The terms that apply when you buy from us.",
+        title: "Terms of Sale",
+        lead: "By placing an order on Nibbea, you agree to the following terms and conditions.",
         sections: [
           {
             id: "seller",
-            heading: "Who you're buying from",
-            body: (
-              <p>
-                This store is operated by <Fill>registered business name</Fill>, <Fill>address</Fill>. <Fill>GSTIN, if registered</Fill>.
-              </p>
-            ),
+            heading: "Who You're Buying From",
+            body: <p>Nibbea is operated by JTS Enterprises, India. All purchases made through www.nibbea.com are subject to these terms.</p>,
           },
           {
             id: "prices",
-            heading: "Prices and payment",
+            heading: "Prices and Payment",
             body: (
               <ul>
-                <li>All prices are in Indian Rupees (INR). <Fill>Say whether prices include GST.</Fill></li>
-                <li>Payments are processed securely by Razorpay. We accept UPI, cards and netbanking.</li>
-                <li>Your order is confirmed once payment succeeds. Items in an unpaid checkout are held for {s.unpaidOrderTtlMinutes} minutes and then released.</li>
+                <li>All prices are displayed in Indian Rupees (INR).</li>
+                <li>Applicable taxes and shipping charges will be displayed before payment.</li>
+                <li>Payments are securely processed through Razorpay using UPI, cards and net banking.</li>
+                <li>Orders are confirmed upon successful payment.</li>
+                <li>Items in an unpaid checkout are reserved for {s.unpaidOrderTtlMinutes} minutes and then released.</li>
               </ul>
             ),
           },
           {
-            id: "handmade",
-            heading: "Handmade products",
-            body: <p>Each piece is made by hand, so size, colour and finish will vary slightly from the photos and from other pieces. One-of-a-kind pieces are sold only once, and the item you receive is the one pictured.</p>,
+            id: "product",
+            heading: "Product Information",
+            body: (
+              <>
+                <p>We strive to display accurate product descriptions, images, dimensions and colours.</p>
+                <p>Minor variations in colour, texture, size and finish may occur due to the nature of our production processes. Such variations are not considered defects unless they materially differ from the product description.</p>
+              </>
+            ),
+          },
+          {
+            id: "availability",
+            heading: "Product Availability",
+            body: (
+              <>
+                <p>All orders are subject to product availability. Ready-to-ship and made-to-order products may have different processing times.</p>
+                <p>If we are unable to fulfil an order, we will notify you and arrange an appropriate refund.</p>
+              </>
+            ),
           },
           {
             id: "cancellations",
             heading: "Cancellations",
-            body: <p><Fill>Say whether, and until when, an order can be cancelled after payment (for example, before dispatch, or before production starts on made-to-order pieces).</Fill></p>,
+            body: (
+              <ul>
+                <li>Ready-to-ship orders may be cancelled before dispatch.</li>
+                <li>Made-to-order and customised products may be cancelled before production begins.</li>
+                <li>Once dispatched or production has commenced, cancellations are generally not accepted, subject to applicable consumer rights.</li>
+              </ul>
+            ),
           },
           {
-            id: "policies",
-            heading: "Shipping and returns",
-            body: <p>See our <Link href="/policies/shipping">shipping policy</Link> and <Link href="/policies/returns">returns policy</Link>.</p>,
+            id: "shipping-returns",
+            heading: "Shipping and Returns",
+            body: (
+              <>
+                <p>All orders are subject to our Shipping Policy and Returns &amp; Refunds Policy.</p>
+                <ul>
+                  <li><Link href="/policies/shipping">Shipping Policy</Link></li>
+                  <li><Link href="/policies/returns">Returns &amp; Refunds Policy</Link></li>
+                </ul>
+              </>
+            ),
+          },
+          {
+            id: "ip",
+            heading: "Intellectual Property",
+            body: <p>Nibbea&apos;s original designs, branding, logos, photographs and website content are protected by applicable intellectual property laws. Unauthorised reproduction or commercial use is prohibited.</p>,
           },
           {
             id: "law",
-            heading: "Governing law",
-            body: <p>These terms are governed by the laws of India. <Fill>jurisdiction city</Fill> courts have jurisdiction.</p>,
+            heading: "Governing Law",
+            body: <p>These terms are governed by the applicable laws of India. Any disputes shall be subject to the jurisdiction of the competent courts, without limiting statutory consumer rights.</p>,
           },
-          { id: "contact", heading: "Contact", body: <p>Questions about these terms: {contact(s)}.</p> },
+          {
+            id: "contact",
+            heading: "Contact Us",
+            body: (
+              <>
+                <p>For questions regarding these terms or your purchase, please contact:</p>
+                <p>
+                  <strong>Nibbea – JTS Enterprises</strong>
+                  <br />
+                  Email: {contact(s)}
+                  <br />
+                  Phone: {phone(s)}
+                  <br />
+                  Website: <a href="https://www.nibbea.com">www.nibbea.com</a>
+                </p>
+              </>
+            ),
+          },
         ],
       };
   }
