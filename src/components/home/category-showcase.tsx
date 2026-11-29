@@ -100,9 +100,9 @@ function CardsLayout({ categories }: { categories: CategoryDTO[] }) {
             href={`/category/${c.slug}`}
             className="fx-panel group block h-full rounded-lg border border-line bg-paper p-2.5 transition-[box-shadow,transform] duration-500 hover:-translate-y-1 hover:shadow-float"
           >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-surface">
+            <div className={cn("relative overflow-hidden rounded-md bg-surface", categories.length <= 3 ? "aspect-[4/5] md:aspect-[4/3] xl:aspect-[16/10]" : "aspect-[4/5]")}>
               {c.image && (
-                <Image src={c.image.url} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
+                <Image src={c.image.url} alt="" fill sizes={categories.length <= 2 ? "(min-width: 768px) 50vw, 50vw" : "(min-width: 1024px) 25vw, 50vw"} className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
               )}
             </div>
             <div className="flex items-start justify-between gap-3 px-2 pb-2 pt-4">

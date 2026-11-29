@@ -114,7 +114,7 @@ export async function getCartCount() {
   return cart?.items.reduce((n, i) => n + i.qty, 0) ?? 0;
 }
 
-export async function addItem(productId: string, variantId: string, qty: number) {
+export async function addItem(productId: string, variantId: string, qty: number, mode: "add" | "set" = "add") {
   await connectDB();
   const product = await Product.findOne({
     _id: productId,
@@ -130,7 +130,7 @@ export async function addItem(productId: string, variantId: string, qty: number)
   const owner = (await resolveOwner(true))!;
   const cart = (await Cart.findOne(owner)) ?? new Cart({ ...owner, items: [] });
   const line = cart.items.find((i) => String(i.variant) === variantId);
-  const nextQty = (line?.qty ?? 0) + qty;
+  const nextQty = mode === "set" ? qty : (line?.qty ?? 0) + qty;
   const cap = product.availability === "MADE_TO_ORDER" ? MAX_QTY : Math.min(MAX_QTY, variant.stock);
   if (nextQty > cap) throw new CartError(cap === 0 ? "Out of stock." : `Only ${cap} available.`);
 

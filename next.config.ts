@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
     serverActions: { bodySizeLimit: "6mb" },
   },
   images: {
+    // Vercel's image resizing has a monthly quota on the free plan; when it runs out every new
+    // image fails (402). Uploads are already resized/compressed in the browser (≈500 KB, 1800 px),
+    // so they are served as they are.
+    unoptimized: true,
     remotePatterns: IMAGE_HOSTS.map((hostname) => ({ protocol: "https" as const, hostname })),
     // Allows the local demo SVGs in /public/demo; served sandboxed with scripts disabled.
     dangerouslyAllowSVG: true,

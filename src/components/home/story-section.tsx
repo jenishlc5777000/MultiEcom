@@ -9,7 +9,7 @@ import type { ImageDTO } from "@/types/dto";
 export function StorySection({ image, content = defaultSiteConfig.content.story }: { image?: ImageDTO; content?: SiteConfig["content"]["story"] }) {
   return (
     <section data-studio="story" className="container grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
-      <Reveal className="fx-photo relative aspect-[4/5] overflow-hidden rounded-lg bg-surface-strong lg:col-span-5">
+      <Reveal className="fx-photo relative aspect-[4/5] overflow-hidden rounded-lg bg-surface-strong sm:aspect-[4/3] lg:col-span-5 lg:aspect-[4/5] lg:max-h-[72vh] lg:w-full">
         {image && <Image src={image.url} alt={image.alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="parallax object-cover" />}
       </Reveal>
 

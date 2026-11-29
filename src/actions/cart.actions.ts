@@ -9,7 +9,7 @@ export async function addToCartAction(input: unknown): Promise<ActionResult> {
   const parsed = addToCartSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Please choose a colour and size." };
   try {
-    await addItem(parsed.data.productId, parsed.data.variantId, parsed.data.qty);
+    await addItem(parsed.data.productId, parsed.data.variantId, parsed.data.qty, parsed.data.mode);
   } catch (e) {
     if (e instanceof CartError) return { ok: false, error: e.message };
     console.error("[cart] add", e);

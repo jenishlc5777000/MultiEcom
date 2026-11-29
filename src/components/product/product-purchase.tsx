@@ -107,7 +107,7 @@ export function ProductPurchase({
     if (!variant) return;
     setError(null);
     startTransition(async () => {
-      const res = await addToCartAction({ productId: product.id, variantId: variant.id, qty: showcase ? Math.min(qty, maxQty) : 1 });
+      const res = await addToCartAction({ productId: product.id, variantId: variant.id, qty: showcase ? Math.min(qty, maxQty) : 1, mode: buyNow ? "set" : "add" });
       if (!res.ok) return setError(res.error);
       if (buyNow) router.push("/checkout");
       else {

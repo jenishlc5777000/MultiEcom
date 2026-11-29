@@ -45,7 +45,7 @@ export function ResetPasswordForm({ email, token }: { email: string; token: stri
         <p className="mt-1 text-xs text-muted">At least 8 characters.</p>
       </div>
       <div>
-        <Label htmlFor="confirm">Type it again</Label>
+        <Label htmlFor="confirm">Confirm new password</Label>
         <Input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={128} required aria-invalid={Boolean(state?.error)} />
         <FieldError>{state?.error}</FieldError>
       </div>
@@ -73,12 +73,12 @@ export function ChangePasswordForm({ hasPassword }: { hasPassword: boolean }) {
         <p className="mt-1 text-xs text-muted">At least 8 characters.</p>
       </div>
       <div>
-        <Label htmlFor="confirm-password">Type it again</Label>
+        <Label htmlFor="confirm-password">{hasPassword ? "Confirm new password" : "Confirm password"}</Label>
         <Input id="confirm-password" name="confirm" type="password" autoComplete="new-password" minLength={8} maxLength={128} required aria-invalid={Boolean(state?.error)} />
         <FieldError>{state?.error}</FieldError>
       </div>
       {state?.ok && <p role="status" className="text-sm text-ready">{state.ok}</p>}
-      <Button type="submit" disabled={pending}>{pending ? "Saving…" : hasPassword ? "Change password" : "Set password"}</Button>
+      <Button type="submit" disabled={pending}>{pending ? "Saving…" : hasPassword ? "Update password" : "Set password"}</Button>
     </form>
   );
 }

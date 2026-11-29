@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import { signOutAction } from "@/actions/auth.actions";
 import { PageHero } from "@/components/content/page-hero";
 import { Reveal } from "@/components/motion/reveal";
@@ -31,8 +31,12 @@ export default async function ProfilePage() {
           </form>
         </div>
 
-        <section className="space-y-4">
-          <h2 className="text-h3">Your orders</h2>
+        <details open className="group space-y-4 rounded-lg border border-line p-4 md:p-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+            <h2 className="text-h3">Your orders{orders.length > 0 && <span className="ml-2 text-base font-normal text-muted">({orders.length})</span>}</h2>
+            <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <div className="mt-4 space-y-4">
           {orders.length === 0 && (
             <p className="text-muted">
               No orders yet. <Link href="/category" className="text-accent underline">Browse the shop</Link>.
@@ -62,16 +66,22 @@ export default async function ProfilePage() {
               </Reveal>
             ))}
           </ul>
-        </section>
+          </div>
+        </details>
 
         {isCustomer && (
-          <section className="space-y-4" aria-labelledby="pw-heading">
-            <h2 id="pw-heading" className="text-h3">Password</h2>
+          <details className="group rounded-lg border border-line p-4 md:p-5">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 [&::-webkit-details-marker]:hidden">
+              <h2 className="text-h3">{passwordSet ? "Update password" : "Set a password"}</h2>
+              <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />
+            </summary>
+            <div className="mt-4 space-y-4">
             <p className="text-sm text-muted">
               {passwordSet ? "Change the password you sign in with." : "You sign in with Google. Set a password to also sign in with your email and password."}
             </p>
             <ChangePasswordForm hasPassword={passwordSet} />
-          </section>
+            </div>
+          </details>
         )}
       </div>
     </div>
