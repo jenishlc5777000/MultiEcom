@@ -369,7 +369,7 @@ export function ProductForm({
 
                     {open && (
                       <div className="space-y-5 border-t border-line px-3 pb-4 pt-4 sm:px-4">
-                        {(shown("glaze") || groups.length > 1) && (
+                        {(
                           <div className="grid gap-4 sm:grid-cols-[minmax(0,24rem)_10rem]">
                             {shown("glaze") ? (
                               <Field label="Colour" htmlFor={`gc-${g.key}`}>
@@ -379,13 +379,9 @@ export function ProductForm({
                                 </Select>
                               </Field>
                             ) : <span />}
-                            {groups.length > 1 && (
-                              <Field label="Sort order" htmlFor={`gso-${g.key}`} hint="Position in the list; the others move up or down">
-                                <Select id={`gso-${g.key}`} value={String(gi + 1)} onChange={(e) => placeGroup(g.key, Number(e.target.value))}>
-                                  {groups.map((_, n) => <option key={n} value={n + 1}>{n + 1}</option>)}
-                                </Select>
-                              </Field>
-                            )}
+                            <Field label="Sort order" htmlFor={`gso-${g.key}`} hint="Position in the list; the others move up or down">
+                              <SortOrderInput id={`gso-${g.key}`} value={gi + 1} max={groups.length} onChange={(n) => placeGroup(g.key, n)} />
+                            </Field>
                           </div>
                         )}
 
@@ -689,5 +685,42 @@ export function ProductForm({
         </div>
       </div>
     </form>
+  );
+}
+
+/**
+ * Number box for a variant's position (like Categories → Sizes → Sort order).
+ * Applied when you leave the box or press Enter; out-of-range numbers snap to the nearest position.
+ */
+function SortOrderInput({ id, value, max, onChange }: { id: string; value: number; max: number; onChange: (n: number) => void }) {
+  const [draft, setDraft] = useState(String(value));
+  const [prev, setPrev] = useState(value);
+  if (prev !== value) {
+    setPrev(value);
+    setDraft(String(value));
+  }
+  const apply = () => {
+    const n = Math.min(Math.max(1, Math.round(Number(draft)) || value), max);
+    setDraft(String(n));
+    if (n !== value) onChange(n);
+  };
+  return (
+    <TextInput
+      id={id}
+      type="number"
+      inputMode="numeric"
+      min={1}
+      max={max}
+      step={1}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={apply}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          apply();
+        }
+      }}
+    />
   );
 }
