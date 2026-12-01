@@ -170,7 +170,7 @@ function SubcategoryChips({ parent, activeSlug }: { parent: NavParent; activeSlu
           const active = c.slug === activeSlug;
           return (
             <li key={c.slug} className="shrink-0">
-              <Link href={`/category/${c.slug}`} aria-current={active ? "page" : undefined} className={cn("inline-flex min-h-touch items-center rounded-pill border px-4 text-sm transition-colors", active ? "border-ink bg-ink text-canvas" : "border-line bg-paper/60 text-ink hover:border-ink")}>
+              <Link href={`/category/${c.slug}`} scroll={false} aria-current={active ? "page" : undefined} className={cn("inline-flex min-h-touch items-center rounded-pill border px-4 text-sm transition-colors", active ? "border-ink bg-ink text-canvas" : "border-line bg-paper/60 text-ink hover:border-ink")}>
                 {c.name}
               </Link>
             </li>
@@ -189,7 +189,7 @@ function SubcategoryTabs({ parent, activeSlug }: { parent: NavParent; activeSlug
           const active = c.slug === activeSlug;
           return (
             <li key={c.slug} className="shrink-0">
-              <Link href={`/category/${c.slug}`} aria-current={active ? "page" : undefined} className={cn("-mb-px inline-flex min-h-12 items-center border-b-2 text-[15px] transition-colors", active ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink")}>
+              <Link href={`/category/${c.slug}`} scroll={false} aria-current={active ? "page" : undefined} className={cn("-mb-px inline-flex min-h-12 items-center border-b-2 text-[15px] transition-colors", active ? "border-ink font-medium text-ink" : "border-transparent text-muted hover:text-ink")}>
                 {c.name}
               </Link>
             </li>
@@ -208,7 +208,7 @@ function SubcategoryTiles({ parent, activeSlug }: { parent: NavParent; activeSlu
           const active = c.slug === activeSlug;
           return (
             <li key={c.slug}>
-              <Link href={`/category/${c.slug}`} aria-current={active ? "page" : undefined} className="group block text-center">
+              <Link href={`/category/${c.slug}`} scroll={false} aria-current={active ? "page" : undefined} className="group block text-center">
                 <span className={cn("relative mb-2 block aspect-square overflow-hidden rounded-md bg-surface ring-offset-2 ring-offset-canvas transition", active ? "ring-2 ring-ink" : "group-hover:ring-1 group-hover:ring-line")}>
                   {c.image ? (
                     <Image src={c.image.url} alt="" fill sizes="160px" className="object-cover transition-transform duration-700 group-hover:scale-105" />
@@ -236,7 +236,7 @@ function CategoryTree({ tree, activeSlug }: { tree: CategoryDTO[]; activeSlug: s
           const open = c.slug === activeSlug || c.children.some((k) => k.slug === activeSlug);
           return (
             <li key={c.id}>
-              <Link href={`/category/${c.slug}`} aria-current={c.slug === activeSlug ? "page" : undefined} className={cn("flex min-h-9 items-center justify-between rounded-md px-2 transition-colors hover:bg-surface", c.slug === activeSlug && "bg-surface font-medium")}>
+              <Link href={`/category/${c.slug}`} scroll={false} aria-current={c.slug === activeSlug ? "page" : undefined} className={cn("flex min-h-9 items-center justify-between rounded-md px-2 transition-colors hover:bg-surface", c.slug === activeSlug && "bg-surface font-medium")}>
                 {c.name}
                 {c.children.length > 0 && <span className="text-xs text-muted">{c.children.length}</span>}
               </Link>
@@ -244,7 +244,7 @@ function CategoryTree({ tree, activeSlug }: { tree: CategoryDTO[]; activeSlug: s
                 <ul className="my-1 ml-3 space-y-0.5 border-l border-line pl-2">
                   {c.children.map((k) => (
                     <li key={k.id}>
-                      <Link href={`/category/${k.slug}`} aria-current={k.slug === activeSlug ? "page" : undefined} className={cn("flex min-h-8 items-center rounded-md px-2 text-muted transition-colors hover:text-ink", k.slug === activeSlug && "font-medium text-ink")}>
+                      <Link href={`/category/${k.slug}`} scroll={false} aria-current={k.slug === activeSlug ? "page" : undefined} className={cn("flex min-h-8 items-center rounded-md px-2 text-muted transition-colors hover:text-ink", k.slug === activeSlug && "font-medium text-ink")}>
                         {k.name}
                       </Link>
                     </li>

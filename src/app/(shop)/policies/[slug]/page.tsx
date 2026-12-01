@@ -28,7 +28,8 @@ export default async function PolicyPage({ params }: Props) {
 
   return (
     <div>
-      <PageHero eyebrow="Policies" title={policy.title} lead={policy.lead} />
+      {/* Same header height on every policy, so the tabs don't jump when switching. */}
+      <PageHero eyebrow="Policies" title={policy.title} lead={<span className="block min-h-[8.5em] md:min-h-[5.25em]">{policy.lead}</span>} className="pb-8 md:pb-12" />
 
       <div className="container grid gap-12 lg:grid-cols-12">
         <aside className="min-w-0 lg:col-span-3">
@@ -40,6 +41,7 @@ export default async function PolicyPage({ params }: Props) {
                   <li key={p.slug} className="shrink-0">
                     <Link
                       href={`/policies/${p.slug}`}
+                      scroll={false}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "flex min-h-touch items-center rounded-pill px-4 text-[15px] transition-colors duration-300 lg:rounded-md",

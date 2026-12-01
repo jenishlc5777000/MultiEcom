@@ -49,8 +49,8 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
   return (
     <div data-studio="search-page">
       <PageHero eyebrow="Search" title={<>What are you <em className="italic text-accent">looking for?</em></>} className="pb-8 md:pb-10" />
-      <div className="container space-y-10">
-        <SearchBox config={{ placeholder: s.placeholder, instant: s.instant, popular: s.popular }} size="lg" defaultValue={q} autoFocus={!q} className="max-w-3xl" />
+      <div className="container space-y-8">
+        <SearchBox config={{ placeholder: s.placeholder, instant: s.instant, popular: s.popular }} size="lg" defaultValue={q} autoFocus={!q} showPopular={false} className="max-w-3xl" />
 
         {!searched && s.popular.length > 0 && (
           <div className="space-y-3">

@@ -145,10 +145,20 @@ export async function browseProducts(o: BrowseOptions = {}) {
   };
 
   if (!q) return run(base, false);
-  const text = await run({ ...base, $text: { $search: q } }, true);
-  if (text.total > 0) return text;
-  const rx = new RegExp(escapeRx(q), "i");
-  return run({ ...base, $or: [{ name: rx }, { patternName: rx }, { tags: rx }] }, false);
+  // "Mugs" / "bowls": products in a matching category (and its subcategories) count too,
+  // and a plural also matches the singular (bowls → bowl).
+  const stem = q.length > 3 ? q.replace(/(es|s)$/i, "") : q;
+  const rx = new RegExp(escapeRx(stem), "i");
+  const cats = await Category.find({ isActive: true, name: rx }).select("_id").lean();
+  const catIds = cats.length ? [...cats.map((c) => c._id), ...(await Category.find({ parent: { $in: cats.map((c) => c._id) } }).select("_id").lean()).map((c) => c._id)] : [];
+  const byField = [{ name: rx }, { patternName: rx }, { tags: rx }, ...(catIds.length ? [{ category: { $in: catIds } }] : [])];
+  if (!catIds.length) {
+    const text = await run({ ...base, $text: { $search: q } }, true);
+    if (text.total > 0) return text;
+  }
+  const and = (base.$and as unknown[] | undefined) ?? [];
+  const { $and: _drop, ...rest } = base;
+  return run({ ...rest, $and: [...and, { $or: byField }] }, false);
 }
 
 /** Visible product count per category id (a parent includes its subcategories). */

@@ -105,12 +105,12 @@ function CardsLayout({ categories }: { categories: CategoryDTO[] }) {
                 <Image src={c.image.url} alt="" fill sizes={categories.length <= 2 ? "(min-width: 768px) 50vw, 50vw" : "(min-width: 1024px) 25vw, 50vw"} className="object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
               )}
             </div>
-            <div className="flex items-start justify-between gap-3 px-2 pb-2 pt-4">
-              <div className="min-w-0">
-                <p className="font-display text-2xl leading-tight">{c.name}</p>
+            <div className="flex items-start justify-between gap-2 px-1 pb-1 pt-3 sm:gap-3 sm:px-2 sm:pb-2 sm:pt-4">
+              <div className="min-w-0 flex-1">
+                <p className="break-words font-display text-lg leading-tight sm:text-2xl">{c.name}</p>
                 {subLabel(c) && <p className="mt-1 truncate text-sm text-muted">{subLabel(c)}</p>}
               </div>
-              <span className="mt-1 flex size-9 shrink-0 items-center justify-center rounded-full bg-ink text-canvas transition-transform duration-500 group-hover:rotate-45">
+              <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-ink text-canvas transition-transform duration-500 group-hover:rotate-45 sm:mt-1 sm:size-9">
                 <ArrowUpRight className="size-4" aria-hidden />
               </span>
             </div>

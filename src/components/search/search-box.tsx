@@ -23,6 +23,7 @@ export function SearchBox({
   autoFocus = false,
   onNavigate,
   className,
+  showPopular = true,
 }: {
   config: SearchBoxConfig;
   size?: "sm" | "md" | "lg";
@@ -31,13 +32,22 @@ export function SearchBox({
   /** Called when a result is chosen (e.g. to close the overlay). */
   onNavigate?: () => void;
   className?: string;
+  /** Popular searches in the dropdown (off on the search page, which lists them itself). */
+  showPopular?: boolean;
 }) {
   const router = useRouter();
   const id = useId();
+  const [open, setOpen] = useState(false);
   const [q, setQ] = useState(defaultValue);
+  // When the page's query changes (popular term, back button), show it in the box.
+  const [seenDefault, setSeenDefault] = useState(defaultValue);
+  if (seenDefault !== defaultValue) {
+    setSeenDefault(defaultValue);
+    setQ(defaultValue);
+    setOpen(false);
+  }
   const [data, setData] = useState<Suggestion | null>(null);
   const [loading, setLoading] = useState(false);
-  const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const wrap = useRef<HTMLDivElement>(null);
 
@@ -80,7 +90,8 @@ export function SearchBox({
     router.push(href);
   };
   const submit = () => q.trim() && go(`/search?q=${encodeURIComponent(q.trim())}`);
-  const showPanel = open && (items.length > 0 || (q.trim().length < 2 && config.popular.length > 0) || (data && q.trim().length >= 2));
+  const popular = showPopular ? config.popular : [];
+  const showPanel = open && (items.length > 0 || (q.trim().length < 2 && popular.length > 0) || (data && q.trim().length >= 2));
   const big = size === "lg";
 
   return (
@@ -145,10 +156,18 @@ export function SearchBox({
             <div className="p-4">
               <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted">Popular searches</p>
               <div className="flex flex-wrap gap-2">
-                {config.popular.map((term) => (
-                  <button key={term} type="button" onClick={() => go(`/search?q=${encodeURIComponent(term)}`)} className="inline-flex min-h-9 items-center rounded-pill border border-line px-3 text-sm hover:border-ink">
+                {popular.map((term) => (
+                  <Link
+                    key={term}
+                    href={`/search?q=${encodeURIComponent(term)}`}
+                    onClick={() => {
+                      setOpen(false);
+                      onNavigate?.();
+                    }}
+                    className="inline-flex min-h-9 items-center rounded-pill border border-line px-3 text-sm hover:border-ink"
+                  >
                     {term}
-                  </button>
+                  </Link>
                 ))}
               </div>
             </div>
