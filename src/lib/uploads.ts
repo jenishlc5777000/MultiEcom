@@ -66,12 +66,16 @@ function s3Client(s: StorageSettings) {
 
 async function s3Put(s: StorageSettings, key: string, bytes: Buffer, type: string) {
   const { object, publicUrl } = s3Target(s, key);
-  const res = await s3Client(s)
-    .fetch(object, {
-      method: "PUT",
-      body: new Uint8Array(bytes),
-      headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable" },
-    })
+  const body = new Uint8Array(bytes);
+  // Sign only, then send the raw bytes ourselves: aws4fetch's own fetch wraps the body in a
+  // Request stream, which goes out chunked without Content-Length — Amazon S3 rejects that
+  // with 501 NotImplemented (R2 and others accept it).
+  const signed = await s3Client(s).sign(object, {
+    method: "PUT",
+    body,
+    headers: { "content-type": type, "cache-control": "public, max-age=31536000, immutable" },
+  });
+  const res = await fetch(signed.url, { method: "PUT", headers: signed.headers, body })
     .catch(() => {
       throw new UploadError(`Couldn't reach the bucket at ${new URL(object).host}. Check the endpoint and region.`);
     });
